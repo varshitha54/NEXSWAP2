@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-paper: #FAF9F6;
+  --color-surface: #FFFFFF;
+  --color-ink: #171614;
+  --color-ink-muted: #5C5852;
+  --color-hairline: #E6E3DC;
+  --color-pine: #1B4332;
+  --color-pine-hover: #143225;
+  --color-pine-soft: #EDF4F0;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, a, select, input, textarea {
+    outline-color: var(--color-pine);
+  }
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #EFECE6;
+  z-index: 1;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(23, 22, 20, 0.12);
+  border: 1px solid #E6E3DC;
+  padding: 2px;
+}
+
+.leaflet-popup-tip {
+  box-shadow: none;
+  border: 1px solid #E6E3DC;
+}

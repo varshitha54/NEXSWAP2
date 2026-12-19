@@ -1,0 +1,6 @@
+{
+  "name": "NexSwap — Smart Book Marketplace",
+  "description": "Buy, sell, and exchange books locally with live nearby discovery, automatic exchange deadline reminders, real-time messaging, wishlist, cart, and verified payments.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
