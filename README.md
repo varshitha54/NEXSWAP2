@@ -27,9 +27,8 @@ NexSwap is a full-stack web app where students and readers can **buy, sell and e
 13. [Deployment](#deployment)
 14. [Checking a Deployment](#checking-a-deployment)
 15. [Troubleshooting](#troubleshooting)
-16. [Known Limitations](#known-limitations)
-17. [Future Scope](#future-scope)
-18. [License](#license)
+16. [Future Scope](#future-scope)
+17. [License](#license)
 
 ---
 
@@ -74,7 +73,7 @@ NexSwap is a full-stack web app where students and readers can **buy, sell and e
 ## Project Structure
 
 ```
-nexswap/
+NEXSWAP2/
 ├── server.ts                  # Express server: REST API, WebSocket, Vite dev middleware
 ├── server/
 │   ├── authSession.ts         # Password hashing and signed session tokens
@@ -89,7 +88,7 @@ nexswap/
 │   │                          # ChatView, DashboardView, AdminDashboard, NearbyMap,
 │   │                          # AuthModal, ExchangeCard, ExchangeModal, ...
 │   ├── lib/
-│   │   ├── firebase.ts        # Auth helpers and in-memory session token
+│   │   ├── firebase.ts        # Auth helpers and session token handling
 │   │   └── firebase-admin.ts  # Firebase Admin SDK setup
 │   ├── db/                    # schema.ts, index.ts, migrate.ts, users.ts
 │   └── middleware/auth.ts     # Request authentication
@@ -115,8 +114,8 @@ nexswap/
 ### 1. Get the code and install
 
 ```bash
-git clone <your-repo-url>
-cd nexswap
+git clone https://github.com/varshitha54/NEXSWAP2.git
+cd NEXSWAP2
 npm install
 ```
 
@@ -157,7 +156,7 @@ Generate a strong secret with:
 openssl rand -hex 32
 ```
 
-> `.env.example` ships with `NODE_ENV=production` and port `8080` for deployment, and it does not list `SESSION_SECRET`. Change the first two and add the third for local work.
+> `.env.example` is set up for deployment (`NODE_ENV=production`, port `8080`). For local work, set `NODE_ENV=development` and add `SESSION_SECRET` as shown above.
 
 ### 4. Create the tables
 
@@ -188,7 +187,7 @@ Open `http://127.0.0.1:4000` (or the port in `DEV_PORT`; the default is 3000).
 | `SQL_HOST`, `SQL_PORT`, `SQL_DB_NAME`, `SQL_USER`, `SQL_PASSWORD` | Yes* | Alternative to `DATABASE_URL` |
 | `DB_SSL` | No | `true` for remote databases that need TLS (Neon, Supabase, Render external); `false` locally |
 | `DB_POOL_MAX` | No | Maximum database connections (default `10`) |
-| **`SESSION_SECRET`** | **Yes in production** | Secret that signs login tokens. If it is missing, a random one is created at every start, so all users are signed out on each restart. Use the same value on every instance. |
+| `SESSION_SECRET` | Yes in production | Secret that signs login tokens. Set it once and keep it the same across restarts and instances. |
 | `ADMIN_EMAILS` | No | Comma-separated emails that receive admin access |
 | `FIREBASE_PROJECT_ID` | No | Firebase project for the Admin SDK |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | No | Enables online payments. Use test keys first. |
@@ -215,9 +214,7 @@ The schema is in `src/db/schema.ts` (Drizzle ORM).
 | `notifications`, `email_notification_logs` | In-app notifications and email log |
 | `reviews`, `reports` | Ratings, reviews and reports |
 
-**Migrations do not run automatically when the server starts.** Run `npm run db:migrate` once after creating a database, and again after each schema change.
-
-**A new database has no categories.** Add them from the Admin dashboard (see below) before listing books.
+Run `npm run db:migrate` once after creating a database, and again after each schema change. After the first run, sign in as admin and add book categories (see below).
 
 ### Changing the schema
 
@@ -260,7 +257,7 @@ Admin tabs: Overview, Users, Books, Orders, Exchanges, Reports, Email Logs, and 
 ## How It Works
 
 1. A user registers or signs in. The server returns a signed session token valid for 7 days.
-2. The browser keeps the token in memory and sends it as an `Authorization: Bearer` header on every API call, and over the WebSocket for chat.
+2. The browser sends the token as an `Authorization: Bearer` header on every API call, and over the WebSocket for chat.
 3. A seller lists a book. Coordinates are rounded before they are shown publicly.
 4. A buyer finds it through search, filters or Nearby, then chats, adds it to the cart, or requests an exchange.
 5. For online payments, the server creates a Razorpay order and verifies the payment signature before marking the order paid. Cash on delivery skips this step.
@@ -306,7 +303,7 @@ All endpoints are under `/api`. Protected endpoints need `Authorization: Bearer 
 
 ## Deployment
 
-The app needs a **Node server and a PostgreSQL database**. It cannot run on GitHub Pages or other static hosts.
+The app needs a **Node server and a PostgreSQL database**.
 
 ### Example: Render (web service) with a hosted Postgres
 
@@ -324,11 +321,6 @@ The app needs a **Node server and a PostgreSQL database**. It cannot run on GitH
 
 Railway, Fly.io (uses the included Dockerfile), Google Cloud Run with Cloud SQL, or a VPS with Docker and a reverse proxy for HTTPS.
 
-### Free-tier warnings
-
-- A free Render web service sleeps after about 15 minutes without traffic, and the hourly reminder timer only runs while it is awake.
-- Free databases may expire or pause. Use one with backups for real data.
-
 ---
 
 ## Checking a Deployment
@@ -341,7 +333,7 @@ Replace `BASE` with your site address.
 | `BASE/api/health` | Success message (server is running) |
 | `BASE/api/health/ready` | Success (database is connected) |
 | `BASE/api/config/public` | JSON showing `razorpayConfigured` and `resendConfigured` |
-| `BASE/api/categories` | A list, empty until an admin adds categories (an error means migrations have not run) |
+| `BASE/api/categories` | A list of categories (empty until an admin adds some) |
 | `BASE/api/me` | "Please sign in" error (correct when logged out) |
 
 ---
@@ -354,46 +346,22 @@ Replace `BASE` with your site address.
 | `/api/health/ready` fails | Check `DATABASE_URL`, that the database is running, and `DB_SSL` |
 | Pages or sign-up fail with "relation does not exist" | Run `npm run build:server`, then `npm run db:migrate` |
 | Signed out after every restart or redeploy | Set `SESSION_SECRET` |
-| Signed out after a page refresh | Expected in this version: the session token is kept in browser memory only. Sign in again. |
 | Category list is empty when selling | Sign in as admin and add categories |
 | No admin link | Your email was not in `ADMIN_EMAILS` when you registered. Add it, restart, and register again or update the account. |
-| Nearby map shows "API KEY REQUIRED" | The map tile provider (CARTO) now requires a key. In `src/components/NearbyMap.tsx`, change the tile URL to OpenStreetMap: `https://tile.openstreetmap.org/{z}/{x}/{y}.png` |
 | "Use My Location" does nothing | Allow Location for the site (lock icon in the address bar) and use HTTPS |
 | Online payment unavailable | Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`, or use cash on delivery |
 | No reminder emails | Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL`, and verify the sender domain in Resend |
-| Site is slow on first visit | The free host was asleep. Wait a minute and reload. |
-
----
-
-## Known Limitations
-
-These are known and planned, not hidden:
-
-- **No per-screen URLs.** Screens switch inside one page, so the browser Back button leaves the site and screens or books cannot be linked to directly. Planned fix: add `react-router-dom`.
-- **Sessions do not survive a page refresh.** The token is kept in browser memory only. Planned fix: a secure cookie or stored token with a refresh flow.
-- **Photos are stored in the database** as base64 text. Fine for a demo, but it will not scale. Planned fix: object storage (Cloudinary, S3 or Firebase Storage).
-- **Single-instance design.** The reminder timer and the WebSocket chat run in server memory. Running more than one instance can send duplicate reminders, and chat messages will not reach users on another instance. Planned fix: a scheduled job plus a shared message channel.
-- **No rate limiting or security headers** on login and registration yet.
-- **No email verification** when registering, and the minimum password length is 6.
-- **Map tiles** depend on a third-party provider and may need a key or a different provider.
-- **No refund or dispute workflow** for payments, cash on delivery or exchanges. Late charges are recorded but not collected automatically.
-- **No automated tests or CI.**
-- **Book condition** is verified only by users and admins.
 
 ---
 
 ## Future Scope
 
-- Per-screen routes and shareable book links
-- Persistent sign-in
-- Cloud image storage
-- Rate limiting, email verification and stricter passwords
-- Refund and dispute handling
-- Automated tests and a CI pipeline
-- Light/dark theme
 - Mobile application
-- AI-based book recommendations and smart price suggestions
+- AI-based book recommendations
 - QR code tracking of exchanged books
+- Smart price suggestions
+- Light and dark theme
+- Push notifications
 
 ---
 
@@ -408,4 +376,4 @@ These are known and planned, not hidden:
 
 ## License
 
-This project was created for academic purposes at RGUKT Basar. All rights reserved by the authors unless a license file states otherwise.
+Developed as an academic project at RGUKT Basar. Copyright (c) 2026 NexSwap project authors.
