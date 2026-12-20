@@ -2,8 +2,8 @@
 
 NexSwap is a web platform where students and readers can **buy, sell and exchange used books** in one place, instead of relying on notice boards, chat groups or personal contacts. It supports nearby book discovery on a map, real-time chat, a cart with online or cash-on-delivery payment, and time-bound exchanges with automatic deadline reminders.
 
-> Developed at Rajiv Gandhi University of Knowledge Technologies (RGUKT), Basar, Department of Computer Science and Engineering.
-> Team: B. Rishitha (B220528), B. Sindhu (B220208), V. Varshitha (B221619). Guide: Mrs. Sindhuja.
+<!-- > Developed at Rajiv Gandhi University of Knowledge Technologies (RGUKT), Basar, Department of Computer Science and Engineering.
+> Team: B. Rishitha (B220528), B. Sindhu (B220208), V. Varshitha (B221619). Guide: Mrs. Sindhuja. -->
 
 ---
 
